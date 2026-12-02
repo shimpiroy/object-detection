@@ -1,0 +1,22 @@
+services:
+  - type: web_service
+    name: object-detection-backend
+    env: python
+    plan: free
+    region: oregon
+    servicePath: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    autoDeploy: true
+
+  - type: static_site
+    name: object-detection-frontend
+    env: static
+    plan: free
+    region: oregon
+    servicePath: frontend
+    buildCommand: npm install && npm run build
+    publishPath: dist
+    envVars:
+      - key: VITE_API_URL
+        value: https://object-detection-backend.onrender.com
